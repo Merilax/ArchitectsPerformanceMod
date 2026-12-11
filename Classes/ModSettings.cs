@@ -281,6 +281,7 @@ public class ModSettings
 		ModPerformance.SetAntialiasing(confAntialiasing.Value);
 		// ModPerformance.SetExtendCameraRenderDistance(confCameraClipPlane.Value);
 		ModPerformance.SetSunShadows(confSunlightShadows.Value);
+		ModPerformance.SetSunShadowsInMain(confSunlightShadows.Value);
 		ModPerformance.SetGaiaDetailManager(confGaiaDetailManager.Value);
 
 		if (delayedInit)

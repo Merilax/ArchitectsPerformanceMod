@@ -46,6 +46,8 @@ public class ModPerformance
 	[HarmonyPatch(typeof(StageInfo), nameof(StageInfo.SetupStage))]
 	public static void OnSetupStage(StageInfo __instance)
 	{
+		Plugin.LogInfo("Applying configuration to scene...");
+
 		activeStage = SceneManager.GetActiveScene();
 		GameObject[] rootObjs = activeStage.GetRootGameObjects();
 		SceneSettingTargets tempMapSettingTargets = new();
@@ -100,6 +102,8 @@ public class ModPerformance
 
 		ApplyReflectionsInRace();
 		ApplyParticlesInRace();
+		SetSunShadows(ModSettings.confSunlightShadows.Value);
+		SetGaiaDetailManager(ModSettings.confGaiaDetailManager.Value);
 	}
 
 	public static void SetGlobalIllumination(bool toSet)
@@ -251,12 +255,31 @@ public class ModPerformance
 
 	public static void SetSunShadows(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
 	{
-		circuitSettingTargets.sunlight?.shadows = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightShadows.Soft : LightShadows.None;
+		if (circuitSettingTargets.sunlight == null) return;
+
+		var baked = circuitSettingTargets.sunlight.bakingOutput;
+		baked.lightmapBakeType = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
+		circuitSettingTargets.sunlight.bakingOutput = baked;
+
+		circuitSettingTargets.sunlight.shadows = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightShadows.Soft : LightShadows.None;
+	}
+	public static void SetSunShadowsInMain(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	{
+		var env = SceneManager.GetSceneByName("MainMenu").GetRootGameObjects().FirstOrDefault(item => item.name == "Enviroment", null);
+		if (env == null) return;
+		var light = env.transform.GetChild(0).GetComponent<Light>();
+
+		var baked = light.bakingOutput;
+		baked.lightmapBakeType = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
+		light.bakingOutput = baked;
+
+		light.shadows = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightShadows.Hard : LightShadows.None;
 	}
 
 	public static void SetGaiaDetailManager(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
 	{
-		circuitSettingTargets.GaiaDetail?.enabled = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
+		if (circuitSettingTargets.GaiaDetail == null) return;
+		circuitSettingTargets.GaiaDetail.enabled = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
 	}
 
 	private static void SetSpecificMachineParticles(Transform playerVFX, ArchEmperorLib.ModSettingsManager.QuantityEnum toSet, bool isMainPlayer = false)
