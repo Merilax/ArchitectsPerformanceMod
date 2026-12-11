@@ -253,27 +253,27 @@ public class ModPerformance
 		camera.farClipPlane = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.off ? 2000 : 20000;
 	}
 
-	public static void SetSunShadows(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetSunShadows(ModSettings.MainMenuOnlyEnum toSet)
 	{
 		if (circuitSettingTargets.sunlight == null) return;
 
 		var baked = circuitSettingTargets.sunlight.bakingOutput;
-		baked.lightmapBakeType = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
+		baked.lightmapBakeType = toSet == ModSettings.MainMenuOnlyEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
 		circuitSettingTargets.sunlight.bakingOutput = baked;
 
-		circuitSettingTargets.sunlight.shadows = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightShadows.Soft : LightShadows.None;
+		circuitSettingTargets.sunlight.shadows = toSet == ModSettings.MainMenuOnlyEnum.on ? LightShadows.Soft : LightShadows.None;
 	}
-	public static void SetSunShadowsInMain(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetSunShadowsInMain(ModSettings.MainMenuOnlyEnum toSet)
 	{
 		var env = SceneManager.GetSceneByName("MainMenu").GetRootGameObjects().FirstOrDefault(item => item.name == "Enviroment", null);
 		if (env == null) return;
 		var light = env.transform.GetChild(0).GetComponent<Light>();
 
 		var baked = light.bakingOutput;
-		baked.lightmapBakeType = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
+		baked.lightmapBakeType = toSet != ModSettings.MainMenuOnlyEnum.off ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
 		light.bakingOutput = baked;
 
-		light.shadows = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on ? LightShadows.Hard : LightShadows.None;
+		light.shadows = toSet != ModSettings.MainMenuOnlyEnum.off ? LightShadows.Hard : LightShadows.None;
 	}
 
 	public static void SetGaiaDetailManager(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)

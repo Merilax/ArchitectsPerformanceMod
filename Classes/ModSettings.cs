@@ -1,12 +1,9 @@
 using System;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using UnityEngine.Rendering;
-using UnityEngine.EventSystems;
 using ArchEmperorLib;
 
 namespace ArchPerformanceMod;
@@ -20,6 +17,7 @@ public class ModSettings
 	public enum TieredWithOffEnum { off, low, medium, high }
 	public enum RaceOnlyEnum { off, raceOnly, on }
 	public enum DioramaOnlyEnum { off, dioramaOnly, on }
+	public enum MainMenuOnlyEnum { off, mainMenuOnly, on }
 	public enum QuantityEnum { none, reduced, full }
 	public enum AntialiasingEnum { off, FXAA, MSAA, TAA }
 	public enum StrengthEnum { def, optimized, aggresive }
@@ -39,6 +37,10 @@ public class ModSettings
 		{DioramaOnlyEnum.off, Localization.Items.OFF},
 		{DioramaOnlyEnum.dioramaOnly, Localization.Items.DIORAMA_ONLY},
 		{DioramaOnlyEnum.on, Localization.Items.ON},
+		
+		{MainMenuOnlyEnum.off, Localization.Items.OFF},
+		{MainMenuOnlyEnum.mainMenuOnly, Localization.Items.MAINMENU_ONLY},
+		{MainMenuOnlyEnum.on, Localization.Items.ON},
 
 		{RaceOnlyEnum.off, Localization.Items.OFF},
 		{RaceOnlyEnum.raceOnly, Localization.Items.RACE_ONLY},
@@ -68,6 +70,7 @@ public class ModSettings
 	public static readonly IReadOnlyList<TieredWithOffEnum> tieredWithDisabledEnums = [TieredWithOffEnum.off, TieredWithOffEnum.low, TieredWithOffEnum.medium, TieredWithOffEnum.high];
 	public static readonly IReadOnlyList<RaceOnlyEnum> raceOnlyEnums = [RaceOnlyEnum.off, RaceOnlyEnum.raceOnly, RaceOnlyEnum.on];
 	public static readonly IReadOnlyList<DioramaOnlyEnum> dioramaOnlyEnums = [DioramaOnlyEnum.off, DioramaOnlyEnum.dioramaOnly, DioramaOnlyEnum.on];
+	public static readonly IReadOnlyList<MainMenuOnlyEnum> mainMenuOnlyEnums = [MainMenuOnlyEnum.off, MainMenuOnlyEnum.mainMenuOnly, MainMenuOnlyEnum.on];
 	public static readonly IReadOnlyList<AntialiasingEnum> antialiasingEnums = [AntialiasingEnum.off, AntialiasingEnum.FXAA, AntialiasingEnum.MSAA, AntialiasingEnum.TAA];
 	public static readonly IReadOnlyList<StrengthEnum> strengthEnums = [StrengthEnum.def, StrengthEnum.optimized, StrengthEnum.aggresive];
 	public static readonly IReadOnlyList<QuantityEnum> quantityEnums = [QuantityEnum.none, QuantityEnum.reduced, QuantityEnum.full];
@@ -91,7 +94,7 @@ public class ModSettings
 	public static ConfigEntry<AntialiasingEnum> confAntialiasing;
 	public static ConfigEntry<ModSettingsManager.QuantityEnum> confMachineParticles;
 	// public static ConfigEntry<ModSettingsManager.ToggleEnum> confCameraClipPlane;
-	public static ConfigEntry<ModSettingsManager.ToggleEnum> confSunlightShadows;
+	public static ConfigEntry<MainMenuOnlyEnum> confSunlightShadows;
 	public static ConfigEntry<ModSettingsManager.ToggleEnum> confGaiaDetailManager;
 
 	private static List<dynamic> cycleConfigEntries = [];
@@ -107,7 +110,7 @@ public class ModSettings
 	private static CycleConfigEntry<AntialiasingEnum> _confAntialiasing;
 	private static CycleConfigEntry<ModSettingsManager.QuantityEnum> _confMachineParticles;
 	// private static CycleConfigEntry<ModSettingsManager.ToggleEnum> _confCameraClipPlane;
-	private static CycleConfigEntry<ModSettingsManager.ToggleEnum> _confSunlightShadows;
+	private static CycleConfigEntry<MainMenuOnlyEnum> _confSunlightShadows;
 	private static CycleConfigEntry<ModSettingsManager.ToggleEnum> _confGaiaDetailManager;
 
 	public static SettingBlock settingBlock = new();
@@ -140,7 +143,7 @@ public class ModSettings
 		confAntialiasing = config.Bind("Graphics", "AntiAliasing", AntialiasingEnum.MSAA, "Sets the AntiAliasing type to use, if any. Cost: Very light.");
 		confMachineParticles = config.Bind("Graphics", "MachineParticles", ModSettingsManager.QuantityEnum.full, "Sets the amount of particles and other machine-related effects. Cost: Light.");
 		// confCameraClipPlane = config.Bind("Graphics", "CameraClipPlane", ModSettingsManager.ToggleEnum.off, "Extends the render distance of the main camera. Cost: Variable.");
-		confSunlightShadows = config.Bind("Graphics", "SunlightShadows", ModSettingsManager.ToggleEnum.on, "Extends the render distance of the main camera. Cost: Variable.");
+		confSunlightShadows = config.Bind("Graphics", "SunlightShadows", MainMenuOnlyEnum.on, "Extends the render distance of the main camera. Cost: Variable.");
 		confGaiaDetailManager = config.Bind("Graphics", "GAIADetailManager", ModSettingsManager.ToggleEnum.on, "Toggles the GAIA Detail Manager.");
 
 		_confPreset = new CycleConfigEntry<PerformancePresets>(MyPluginInfo.PLUGIN_GUID, confPreset, presetEnums);
@@ -155,7 +158,7 @@ public class ModSettings
 		_confAntialiasing = new CycleConfigEntry<AntialiasingEnum>(MyPluginInfo.PLUGIN_GUID, confAntialiasing, antialiasingEnums);
 		_confMachineParticles = new CycleConfigEntry<ModSettingsManager.QuantityEnum>(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, confMachineParticles, ModSettingsManager.ConfigEnums.quantityEnums);
 		// _confCameraClipPlane = new CycleConfigEntry<ModSettingsManager.ToggleEnum>(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, confCameraClipPlane, ModSettingsManager.ConfigEnums.toggleEnums);
-		_confSunlightShadows = new CycleConfigEntry<ModSettingsManager.ToggleEnum>(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, confSunlightShadows, ModSettingsManager.ConfigEnums.toggleEnums);
+		_confSunlightShadows = new CycleConfigEntry<MainMenuOnlyEnum>(MyPluginInfo.PLUGIN_GUID, confSunlightShadows, mainMenuOnlyEnums);
 		_confGaiaDetailManager = new CycleConfigEntry<ModSettingsManager.ToggleEnum>(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, confGaiaDetailManager, ModSettingsManager.ConfigEnums.toggleEnums);
 
 		configEntries = [confPreset, confReflections, confShadowQuality, confVolumetrics, confAmbientOcclusion, confChromaAberration, confVignette, confShadowTones, confDockLights, confAntialiasing, confMachineParticles, confSunlightShadows, confGaiaDetailManager];
@@ -210,7 +213,7 @@ public class ModSettings
 					confAntialiasing.Value = AntialiasingEnum.off;
 					confMachineParticles.Value = ModSettingsManager.QuantityEnum.none;
 					// confCameraClipPlane.Value = ToggleEnum.off;
-					confSunlightShadows.Value = ModSettingsManager.ToggleEnum.off;
+					confSunlightShadows.Value = MainMenuOnlyEnum.mainMenuOnly;
 					confGaiaDetailManager.Value = ModSettingsManager.ToggleEnum.off;
 					break;
 				case PerformancePresets.Optimized:
@@ -226,7 +229,7 @@ public class ModSettings
 					confAntialiasing.Value = AntialiasingEnum.MSAA;
 					confMachineParticles.Value = ModSettingsManager.QuantityEnum.reduced;
 					// confCameraClipPlane.Value = ToggleEnum.off;
-					confSunlightShadows.Value = ModSettingsManager.ToggleEnum.on;
+					confSunlightShadows.Value = MainMenuOnlyEnum.on;
 					confGaiaDetailManager.Value = ModSettingsManager.ToggleEnum.off;
 					break;
 				case PerformancePresets.Vanilla:
@@ -243,7 +246,7 @@ public class ModSettings
 					confAntialiasing.Value = AntialiasingEnum.MSAA;
 					confMachineParticles.Value = ModSettingsManager.QuantityEnum.full;
 					// confCameraClipPlane.Value = ToggleEnum.off;
-					confSunlightShadows.Value = ModSettingsManager.ToggleEnum.on;
+					confSunlightShadows.Value = MainMenuOnlyEnum.on;
 					confGaiaDetailManager.Value = ModSettingsManager.ToggleEnum.on;
 					break;
 			}
