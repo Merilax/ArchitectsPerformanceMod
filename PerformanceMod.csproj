@@ -4,7 +4,11 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>ArchPerformanceMod</AssemblyName>
     <Product>Architect's Performance Mod</Product>
+<<<<<<< HEAD
     <Version>1.5.4</Version>
+=======
+    <Version>1.6.0</Version>
+>>>>>>> adb99fc (1.6.0 - Public Beta)
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <RestoreAdditionalProjectSources>

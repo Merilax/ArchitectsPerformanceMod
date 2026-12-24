@@ -35,7 +35,8 @@ public class Localization
 		public const string OFF = "OFF", ON = "ON", LOW = "LOW", MEDIUM = "MEDIUM", HIGH = "HIGH",
 		NONE = "NONE", REDUCED = "REDUCED", FULL = "FULL",
 		DEF = "DEF", OPTIMIZED = "OPTIMIZED", AGGRESIVE = "AGGRESIVE",
-		FXAA = "FXAA", MSAA = "MSAA", TAA = "TAA",
+		DOUBLE = "DOUBLE", HALF = "HALF", QUARTER = "QUARTER", 
+		FXAA = "FXAA", SMAA = "SMAA", TAA = "TAA",
 		RACE_ONLY = "RACE_ONLY", DIORAMA_ONLY = "DIORAMA_ONLY", MAINMENU_ONLY = "MAINMENU_ONLY",
 		MOD_BUTTON = "MOD_BUTTON",
 		SET_PRESET = "SET_PRESET", SET_GI_ENTRY = "SET_GI_ENTRY", SET_SSR_ENTRY = "SET_SSR_ENTRY", SET_SHADOWQUALITY_ENTRY = "SET_SHADOWQUALITY_ENTRY", SET_AO_ENTRY = "SET_AO_ENTRY", SET_CHROMAABERRATION_ENTRY = "SET_CHROMAABERRATION_ENTRY", SET_VIGNETTE_ENTRY = "SET_VIGNETTE_ENTRY",
@@ -72,8 +73,12 @@ public class Localization
 		{Items.AGGRESIVE, "Minimum"},
 
 		{Items.FXAA, "FXAA"},
-		{Items.MSAA, "MSAA"},
+		{Items.SMAA, "SMAA"},
 		{Items.TAA, "TAA"},
+
+		{Items.DOUBLE, "Double"},
+		{Items.HALF, "Half"},
+		{Items.QUARTER, "Quarter"},
 
 		{Items.RACE_ONLY, "Only in race"},
 		{Items.DIORAMA_ONLY, "Diorama only"},
@@ -162,10 +167,6 @@ public class Localization
 		{Items.OPTIMIZED, "最適化"},
 		{Items.AGGRESIVE, "最低限"},
 
-		{Items.FXAA, "FXAA"},
-		{Items.MSAA, "MSAA"},
-		{Items.TAA, "TAA"},
-
 		{Items.RACE_ONLY, "レース中のみ"},
 		{Items.DIORAMA_ONLY, "ジオラマのみ"},
 		{Items.MAINMENU_ONLY, "メインメニューのみ"},
@@ -244,10 +245,6 @@ public class Localization
 		{Items.OPTIMIZED, "优化"},
 		{Items.AGGRESIVE, "最小"},
 
-		{Items.FXAA, "FXAA"},
-		{Items.MSAA, "MSAA"},
-		{Items.TAA, "TAA"},
-
 		{Items.RACE_ONLY, "仅限比赛"},
 
 		{Items.MOD_BUTTON, "模组配置"},
@@ -284,10 +281,6 @@ public class Localization
 		{Items.DEF, "預設"},
 		{Items.OPTIMIZED, "已優化"},
 		{Items.AGGRESIVE, "最低"},
-
-		{Items.FXAA, "FXAA"},
-		{Items.MSAA, "MSAA"},
-		{Items.TAA, "TAA"},
 
 		{Items.RACE_ONLY, "僅限賽事"},
 

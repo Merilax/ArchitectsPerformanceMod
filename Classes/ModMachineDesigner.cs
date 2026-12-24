@@ -82,6 +82,13 @@ public class EnvironmentUIPatch()
 		designerUI?.allowInteraction = false;
 		Plugin.SaveConfig();
 	}
+	[HarmonyPostfix]
+	[HarmonyPatch(typeof(Scene_MainMenu), nameof(Scene_MainMenu.Diorama_OpenMachineDesign))]
+	[HarmonyPatch(typeof(Scene_MainMenu), nameof(Scene_MainMenu.Designer_Design))]
+	public static void OnOpenDesigner()
+	{
+		designerUI?.allowInteraction = true;
+	}
 
 	[HarmonyPostfix]
 	[HarmonyPatch(typeof(GeoramaSystem), nameof(GeoramaSystem.Update))]
@@ -108,7 +115,6 @@ public class EnvironmentUIPatch()
 	[HarmonyPatch(typeof(GeoramaSystem), nameof(GeoramaSystem.Button_ChangeLight))]
 	public static void OnLightUpdate(GeoramaSystem __instance) // Diorama
 	{
-		Plugin.LogDebug("OnLightUpdate In");
 		if (dioramaUI == null) return;
 		if (dioramaUI.currentLightPattern == __instance.currentLightPattern) return;
 		dioramaUI.currentLightPattern = __instance.currentLightPattern;
@@ -117,7 +123,6 @@ public class EnvironmentUIPatch()
 
 		dioramaUI.lightSystem.ClearLightList();
 		dioramaUI.ReloadUILights(lightContainer.transform, dioramaUI.lightsUIContainer.transform);
-		Plugin.LogDebug("OnLightUpdate Out");
 	}
 }
 
@@ -139,21 +144,12 @@ public class EnvironmentUI
 	private GameObject lightingMenu;
 	public GameObject lightsUIContainer;
 	public LightSystem lightSystem;
-	private Slider fogHue;
-	private Slider fogSat;
-	private Slider fogLum;
-	private Slider backHue;
-	private Slider backSat;
-	private Slider backLum;
-	private Slider gndHue;
-	private Slider gndSat;
-	private Slider gndLum;
+	private Slider fogHue, fogSat ,fogLum;
+	private Slider backHue, backSat, backLum;
+	private Slider gndHue, gndSat, gndLum;
 
 	// GameObjects
-	private GameObject groundObj;
-	private GameObject terrainObj;
-	private GameObject frameObj;
-	private GameObject captionObj;
+	private GameObject groundObj, terrainObj, frameObj, captionObj;
 
 	public EnvironmentUI(bool isDioramaSet)
 	{
@@ -378,7 +374,6 @@ public class EnvironmentUI
 	}
 	private GameObject CreateLightContainer(Transform parent, LightControl light, bool isVanilla = false)
 	{
-		Plugin.LogDebug("CreateLightContainer In");
 		GameObject container = new("Light");
 		container.transform.SetParent(parent);
 		RectTransform rectMain = container.AddComponent<RectTransform>();
@@ -396,7 +391,6 @@ public class EnvironmentUI
 
 		// Create controls
 		// Active
-		Plugin.LogDebug(light);
 		UIUtils.CreateButton(Localization.Items.TOGGLE, container.transform, font, fontMat, () => light.SetActive(!light.Active), UICommons.FONT_SIZE_NORMAL);
 
 		// Color
@@ -471,17 +465,14 @@ public class EnvironmentUI
 		light.UIContainer = container;
 
 		Utils.RescaleUI(container);
-		Plugin.LogDebug("CreateLightContainer Out");
 		return container;
 	}
 
 	public void ReloadUILights(Transform lightContainer, Transform UIContainer) // Diorama (after the first call)
 	{
-		Plugin.LogDebug("ReloadUILights In");
 
 		for (int i = 0; i < lightContainer.childCount; i++)
 		{
-			Plugin.LogDebug("ReloadUILights Loop In");
 			if (isDiorama)
 			{
 				GameObject pattern = lightContainer.GetChild(i).gameObject;
@@ -495,10 +486,8 @@ public class EnvironmentUI
 						{
 							LightControl lightControl = new(lightObj, true, null);
 							lightSystem.lights.Add(lightControl);
-							Plugin.LogDebug("ReloadUILights Light: " + lightControl);
 							GameObject container = CreateLightContainer(UIContainer, lightControl, true);
 							lightControl.UIContainer = container;
-							Plugin.LogDebug("ReloadUILights Loop Out");
 						}
 					}
 				}
@@ -509,21 +498,16 @@ public class EnvironmentUI
 				var lightObj = lightContainer.transform.GetChild(i).gameObject;
 				if (lightObj.GetComponent<Light>())
 				{
-					Plugin.LogDebug("ReloadUILights Loop In");
 					LightControl lightControl = new(lightObj, true, null);
 					lightSystem.lights.Add(lightControl);
-					Plugin.LogDebug("ReloadUILights Light: " + lightControl);
 					GameObject container = CreateLightContainer(UIContainer, lightControl, true);
 					lightControl.UIContainer = container;
 				}
 			}
-			Plugin.LogDebug("ReloadUILights Loop Out");
 		}
-		Plugin.LogDebug("ReloadUILights Out");
 	}
 	public void OnLightUpdate(int newPattern) // Diorama
 	{
-		Plugin.LogDebug("OnLightUpdate In");
 		if (currentLightPattern == newPattern) return;
 		currentLightPattern = newPattern;
 
@@ -531,7 +515,6 @@ public class EnvironmentUI
 
 		lightSystem.ClearLightList();
 		ReloadUILights(lightContainer.transform, lightsUIContainer.transform);
-		Plugin.LogDebug("OnLightUpdate Out");
 	}
 
 	private void GotoMain()
@@ -579,10 +562,8 @@ public class EnvironmentUI
 	}
 	private void OnLightColorChanged(LightControl light, Slider hueSlider, Slider satSlider, Slider valSlider)
 	{
-		Plugin.LogDebug("OnLightColorChanged In");
 		var color = Color.HSVToRGB(hueSlider.value / 360, satSlider.value / 100, valSlider.value / 100);
 		SetLightColor(light, color, hueSlider, satSlider, valSlider);
-		Plugin.LogDebug("OnLightColorChanged Out");
 	}
 	private void OnLightTypeChanged(LightControl light, int type, Slider range, GameObject rangeLabel, Slider amplitude, GameObject amplitudeLabel, GameObject positionGroup, GameObject positionLabel, GameObject rotationGroup, GameObject rotationLabel)
 	{
@@ -668,7 +649,6 @@ public class EnvironmentUI
 	}
 	public void SetLightColor(LightControl light, Color color, Slider hueSlider, Slider satSlider, Slider valSlider, bool reset = false, bool update = false)
 	{
-		Plugin.LogDebug("SetLightColor In");
 		if (reset)
 			color = light.defaults["color"];
 
@@ -685,7 +665,6 @@ public class EnvironmentUI
 		valSlider.fillRect.GetComponent<Image>().color = Color.HSVToRGB(0, 0, l);
 
 		light.SetColor(color);
-		Plugin.LogDebug("SetLightColor Out");
 	}
 	public void ResetLightParams(LightControl light, Dropdown dropdown, Slider amplitude, Slider range, Slider intensity, List<InputField> posArr, Slider rotYaw, Slider rotPitch)
 	{
@@ -843,10 +822,8 @@ public class LightSystem
 	}
 	public LightControl CreateLightControl(Light light)
 	{
-		Plugin.LogDebug("CreateLightControl In");
 		LightControl lightControl = new(light.gameObject, false, new(0, 10, 0), Quaternion.Euler(Vector3.down), LightType.Spot, Color.white, 20, 20, 30, LightShadows.None, true, false);
 		lights.Add(lightControl);
-		Plugin.LogDebug("CreateLightControl Out");
 		return lightControl;
 	}
 	public void ClearLightList()
@@ -1115,16 +1092,14 @@ public class LightControl
 	{
 		try
 		{
-			Plugin.LogDebug("Light.Destroy In");
 			if (!vanilla) lightObject?.active = false;//lightObject?.Destroy();
 			UIContainer?.name += " (Voided)";
 			UIContainer?.active = false;
-			Plugin.LogDebug("Light.Destroy Out");
 		}
 		catch (Exception ex)
 		{
 			Plugin.LogInfo("ERR: LightControl failed to destroy one of its properties.");
-			Plugin.Log.LogError(ex);
+			Plugin.LogError(ex);
 		}
 	}
 }

@@ -15,11 +15,12 @@ public class ModSettings
 	public enum ToggleEnum { off, on }
 	public enum TieredEnum { low, medium, high }
 	public enum TieredWithOffEnum { off, low, medium, high }
+	public enum FractionalEnum { Double, Default, Half, Quarter }
 	public enum RaceOnlyEnum { off, raceOnly, on }
 	public enum DioramaOnlyEnum { off, dioramaOnly, on }
 	public enum MainMenuOnlyEnum { off, mainMenuOnly, on }
 	public enum QuantityEnum { none, reduced, full }
-	public enum AntialiasingEnum { off, FXAA, MSAA, TAA }
+	public enum AntialiasingEnum { off, FXAA, SMAA, TAA }
 	public enum StrengthEnum { def, optimized, aggresive }
 	public static readonly Dictionary<Enum, string> valueTextRelation = new(){
 		{ToggleEnum.off, Localization.Items.OFF},
@@ -34,10 +35,15 @@ public class ModSettings
 		{TieredWithOffEnum.medium, Localization.Items.MEDIUM},
 		{TieredWithOffEnum.high, Localization.Items.HIGH},
 
+		{FractionalEnum.Double, Localization.Items.DOUBLE},
+		{FractionalEnum.Default, Localization.Items.DEF},
+		{FractionalEnum.Half, Localization.Items.HALF},
+		{FractionalEnum.Quarter, Localization.Items.QUARTER},
+
 		{DioramaOnlyEnum.off, Localization.Items.OFF},
 		{DioramaOnlyEnum.dioramaOnly, Localization.Items.DIORAMA_ONLY},
 		{DioramaOnlyEnum.on, Localization.Items.ON},
-		
+
 		{MainMenuOnlyEnum.off, Localization.Items.OFF},
 		{MainMenuOnlyEnum.mainMenuOnly, Localization.Items.MAINMENU_ONLY},
 		{MainMenuOnlyEnum.on, Localization.Items.ON},
@@ -48,7 +54,7 @@ public class ModSettings
 
 		{AntialiasingEnum.off, Localization.Items.OFF},
 		{AntialiasingEnum.FXAA, Localization.Items.FXAA},
-		{AntialiasingEnum.MSAA, Localization.Items.MSAA},
+		{AntialiasingEnum.SMAA, Localization.Items.SMAA},
 		{AntialiasingEnum.TAA, Localization.Items.TAA},
 
 		{StrengthEnum.def, Localization.Items.DEF},
@@ -68,10 +74,11 @@ public class ModSettings
 	public static readonly IReadOnlyList<ToggleEnum> toggleEnums = [ToggleEnum.off, ToggleEnum.on];
 	public static readonly IReadOnlyList<TieredEnum> tieredEnums = [TieredEnum.low, TieredEnum.medium, TieredEnum.high];
 	public static readonly IReadOnlyList<TieredWithOffEnum> tieredWithDisabledEnums = [TieredWithOffEnum.off, TieredWithOffEnum.low, TieredWithOffEnum.medium, TieredWithOffEnum.high];
+	public static readonly IReadOnlyList<FractionalEnum> fractionalEnums = [FractionalEnum.Double, FractionalEnum.Default, FractionalEnum.Half, FractionalEnum.Quarter];
 	public static readonly IReadOnlyList<RaceOnlyEnum> raceOnlyEnums = [RaceOnlyEnum.off, RaceOnlyEnum.raceOnly, RaceOnlyEnum.on];
 	public static readonly IReadOnlyList<DioramaOnlyEnum> dioramaOnlyEnums = [DioramaOnlyEnum.off, DioramaOnlyEnum.dioramaOnly, DioramaOnlyEnum.on];
 	public static readonly IReadOnlyList<MainMenuOnlyEnum> mainMenuOnlyEnums = [MainMenuOnlyEnum.off, MainMenuOnlyEnum.mainMenuOnly, MainMenuOnlyEnum.on];
-	public static readonly IReadOnlyList<AntialiasingEnum> antialiasingEnums = [AntialiasingEnum.off, AntialiasingEnum.FXAA, AntialiasingEnum.MSAA, AntialiasingEnum.TAA];
+	public static readonly IReadOnlyList<AntialiasingEnum> antialiasingEnums = [AntialiasingEnum.off, AntialiasingEnum.FXAA, AntialiasingEnum.SMAA, AntialiasingEnum.TAA];
 	public static readonly IReadOnlyList<StrengthEnum> strengthEnums = [StrengthEnum.def, StrengthEnum.optimized, StrengthEnum.aggresive];
 	public static readonly IReadOnlyList<QuantityEnum> quantityEnums = [QuantityEnum.none, QuantityEnum.reduced, QuantityEnum.full];
 	public static readonly IReadOnlyList<PerformancePresets> presetEnums = [PerformancePresets.Vanilla, PerformancePresets.Optimized, PerformancePresets.Overdrive, PerformancePresets.Custom];
@@ -84,7 +91,7 @@ public class ModSettings
 	public static ConfigEntry<PerformancePresets> confPreset;
 	public static ConfigEntry<ModSettingsManager.ToggleEnum> confGlobalIllumination;
 	public static ConfigEntry<StrengthEnum> confReflections;
-	public static ConfigEntry<StrengthEnum> confShadowQuality;
+	public static ConfigEntry<FractionalEnum> confShadowQuality;
 	public static ConfigEntry<DioramaOnlyEnum> confVolumetrics;
 	public static ConfigEntry<ModSettingsManager.ToggleEnum> confAmbientOcclusion;
 	public static ConfigEntry<ModSettingsManager.ToggleEnum> confChromaAberration;
@@ -100,7 +107,7 @@ public class ModSettings
 	private static List<dynamic> cycleConfigEntries = [];
 	private static CycleConfigEntry<PerformancePresets> _confPreset;
 	private static CycleConfigEntry<StrengthEnum> _confReflections;
-	private static CycleConfigEntry<StrengthEnum> _confShadowQuality;
+	private static CycleConfigEntry<FractionalEnum> _confShadowQuality;
 	private static CycleConfigEntry<DioramaOnlyEnum> _confVolumetrics;
 	private static CycleConfigEntry<ModSettingsManager.ToggleEnum> _confAmbientOcclusion;
 	private static CycleConfigEntry<ModSettingsManager.ToggleEnum> _confChromaAberration;
@@ -133,14 +140,14 @@ public class ModSettings
 		confPreset = config.Bind("Graphics", "GraphicsPreset", PerformancePresets.Vanilla, "Preconfigured set of options.");
 		confGlobalIllumination = config.Bind("Graphics", "GlobalIllumination", ModSettingsManager.ToggleEnum.on, "[OBSOLETE] Toggles Global Illumination, volumetric lighting within the main world. Cost: Very expensive.");
 		confReflections = config.Bind("Graphics", "Reflections", StrengthEnum.def, "Toggles SSR and reflection probes surfaces. Cost: Light.");
-		confShadowQuality = config.Bind("Graphics", "ShadowQuality", StrengthEnum.def, "Adjusts quality of all shadows. Cost: Medium.");
+		confShadowQuality = config.Bind("Graphics", "ShadowQuality", FractionalEnum.Default, "Adjusts quality of all shadows. Cost: Medium.");
 		confVolumetrics = config.Bind("Graphics", "Volumetrics", DioramaOnlyEnum.on, "Toggles Volumetric effects. Mostly found in Diorama. Warning: This will disable some Diorama effects. Cost: Medium.");
 		confAmbientOcclusion = config.Bind("Graphics", "AmbientOcclusion", ModSettingsManager.ToggleEnum.on, "Toggles Ambient Occlusion. Cost: Very light.");
 		confChromaAberration = config.Bind("Graphics", "ChromaticAberration", ModSettingsManager.ToggleEnum.on, "Toggles Chromatic Aberration. Cost: Very light.");
 		confVignette = config.Bind("Graphics", "Vignette", ModSettingsManager.ToggleEnum.on, "Toggles a vignette effect. Cost: Very light.");
 		confShadowTones = config.Bind("Graphics", "ShadowToneMapping", ModSettingsManager.ToggleEnum.on, "Toggles remapping of shadow midtones and highlights. Cost: Very light.");
 		confDockLights = config.Bind("Graphics", "DockLights", ModSettingsManager.ToggleEnum.on, "Sets the quality of lights in the player dock. Useful if GI and SSR are off, which makes some shadows look weird. Cost: Light.");
-		confAntialiasing = config.Bind("Graphics", "AntiAliasing", AntialiasingEnum.MSAA, "Sets the AntiAliasing type to use, if any. Cost: Very light.");
+		confAntialiasing = config.Bind("Graphics", "AntiAliasing", AntialiasingEnum.SMAA, "Sets the AntiAliasing type to use, if any. Cost: Very light.");
 		confMachineParticles = config.Bind("Graphics", "MachineParticles", ModSettingsManager.QuantityEnum.full, "Sets the amount of particles and other machine-related effects. Cost: Light.");
 		// confCameraClipPlane = config.Bind("Graphics", "CameraClipPlane", ModSettingsManager.ToggleEnum.off, "Extends the render distance of the main camera. Cost: Variable.");
 		confSunlightShadows = config.Bind("Graphics", "SunlightShadows", MainMenuOnlyEnum.on, "Extends the render distance of the main camera. Cost: Variable.");
@@ -148,7 +155,7 @@ public class ModSettings
 
 		_confPreset = new CycleConfigEntry<PerformancePresets>(MyPluginInfo.PLUGIN_GUID, confPreset, presetEnums);
 		_confReflections = new CycleConfigEntry<StrengthEnum>(MyPluginInfo.PLUGIN_GUID, confReflections, strengthEnums);
-		_confShadowQuality = new CycleConfigEntry<StrengthEnum>(MyPluginInfo.PLUGIN_GUID, confShadowQuality, strengthEnums);
+		_confShadowQuality = new CycleConfigEntry<FractionalEnum>(MyPluginInfo.PLUGIN_GUID, confShadowQuality, fractionalEnums);
 		_confVolumetrics = new CycleConfigEntry<DioramaOnlyEnum>(MyPluginInfo.PLUGIN_GUID, confVolumetrics, dioramaOnlyEnums);
 		_confAmbientOcclusion = new CycleConfigEntry<ModSettingsManager.ToggleEnum>(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, confAmbientOcclusion, ModSettingsManager.ConfigEnums.toggleEnums);
 		_confChromaAberration = new CycleConfigEntry<ModSettingsManager.ToggleEnum>(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, confChromaAberration, ModSettingsManager.ConfigEnums.toggleEnums);
@@ -180,6 +187,10 @@ public class ModSettings
 
 		_confPreset.OnPendingValueChanged += CheckDisableConfigInputs;
 		currentPreset = confPreset.Value;
+
+		HDRPReflectionHelper.InvalidateCache();
+		HDRPReflectionHelper.CacheHDRPReflection();
+
 		ApplyChanges();
 
 		if (!once) BridgedSceneManager.OnSceneLoadComplete.AddListener((Action)(() => DelayedInit()));
@@ -203,7 +214,7 @@ public class ModSettings
 				case PerformancePresets.Overdrive:
 					// confGlobalIllumination.Value = ToggleEnum.off;
 					confReflections.Value = StrengthEnum.aggresive;
-					confShadowQuality.Value = StrengthEnum.aggresive;
+					confShadowQuality.Value = FractionalEnum.Quarter;
 					confVolumetrics.Value = DioramaOnlyEnum.off;
 					confAmbientOcclusion.Value = ModSettingsManager.ToggleEnum.off;
 					confChromaAberration.Value = ModSettingsManager.ToggleEnum.off;
@@ -219,14 +230,14 @@ public class ModSettings
 				case PerformancePresets.Optimized:
 					// confGlobalIllumination.Value = ToggleEnum.off;
 					confReflections.Value = StrengthEnum.optimized;
-					confShadowQuality.Value = StrengthEnum.optimized;
+					confShadowQuality.Value = FractionalEnum.Half;
 					confVolumetrics.Value = DioramaOnlyEnum.dioramaOnly;
 					confAmbientOcclusion.Value = ModSettingsManager.ToggleEnum.off;
 					confChromaAberration.Value = ModSettingsManager.ToggleEnum.on;
 					confVignette.Value = ModSettingsManager.ToggleEnum.on;
 					confShadowTones.Value = ModSettingsManager.ToggleEnum.on;
 					confDockLights.Value = ModSettingsManager.ToggleEnum.off;
-					confAntialiasing.Value = AntialiasingEnum.MSAA;
+					confAntialiasing.Value = AntialiasingEnum.SMAA;
 					confMachineParticles.Value = ModSettingsManager.QuantityEnum.reduced;
 					// confCameraClipPlane.Value = ToggleEnum.off;
 					confSunlightShadows.Value = MainMenuOnlyEnum.on;
@@ -236,14 +247,14 @@ public class ModSettings
 				default:
 					// confGlobalIllumination.Value = ToggleEnum.on;
 					confReflections.Value = StrengthEnum.def;
-					confShadowQuality.Value = StrengthEnum.def;
+					confShadowQuality.Value = FractionalEnum.Default;
 					confVolumetrics.Value = DioramaOnlyEnum.on;
 					confAmbientOcclusion.Value = ModSettingsManager.ToggleEnum.on;
 					confChromaAberration.Value = ModSettingsManager.ToggleEnum.on;
 					confVignette.Value = ModSettingsManager.ToggleEnum.on;
 					confShadowTones.Value = ModSettingsManager.ToggleEnum.on;
 					confDockLights.Value = ModSettingsManager.ToggleEnum.on;
-					confAntialiasing.Value = AntialiasingEnum.MSAA;
+					confAntialiasing.Value = AntialiasingEnum.SMAA;
 					confMachineParticles.Value = ModSettingsManager.QuantityEnum.full;
 					// confCameraClipPlane.Value = ToggleEnum.off;
 					confSunlightShadows.Value = MainMenuOnlyEnum.on;
@@ -293,14 +304,6 @@ public class ModSettings
 			ModPerformance.SetMachineParticles(confMachineParticles.Value);
 		}
 
-		if (QualityLevelPatch.QualityLevelChanged)
-		{
-			HDRPReflectionHelper.InvalidateCache();
-			QualityLevelPatch.QualityLevelChanged = false;
-		}
-		HDRPReflectionHelper.CheckHdrpAssetStale();
-		HDRPReflectionHelper.CacheHDRPReflection();
-
 		GraphicsSettings.useScriptableRenderPipelineBatching = true;
 		QualitySettings.lodBias = 0.75f;
 
@@ -318,6 +321,21 @@ public class ModSettings
 		);
 
 		init = true;
+	}
+
+	[HarmonyPrefix]
+	[HarmonyPatch(typeof(SettingsManager), nameof(SettingsManager.SetGeneralQuality))]
+	private static void SetGeneralQuality_Pre()
+	{
+		ModPerformance.SetShadowQuality(FractionalEnum.Default);
+	}
+	[HarmonyPostfix]
+	[HarmonyPatch(typeof(SettingsManager), nameof(SettingsManager.SetGeneralQuality))]
+	private static void SetGeneralQuality_Post()
+	{
+		HDRPReflectionHelper.InvalidateCache();
+		HDRPReflectionHelper.CacheHDRPReflection();
+		ModPerformance.OnVanillaGraphicsChange();
 	}
 
 	private static void DelayedInit()
