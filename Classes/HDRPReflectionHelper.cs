@@ -73,8 +73,7 @@ internal static class HDRPReflectionHelper
     //  Debug logging helper
     // ------------------------------------------------------------------
 
-    private static bool Debug => false;
-    private static void DebugLog(string msg) { if (Debug) Plugin.LogInfo($"[dbg] {msg}"); }
+    private static void LogDebug(string msg) => Plugin.LogDebug($"[HDRP] {msg}");
 
     // ==================================================================
     //  Cache HDRP reflection
@@ -90,7 +89,7 @@ internal static class HDRPReflectionHelper
             var pipelineAsset = GraphicsSettings.currentRenderPipeline;
             if (pipelineAsset == null)
             {
-                Plugin.Log.LogWarning(
+                Plugin.LogWarning(
                     "GraphicsSettings.currentRenderPipeline is null -- HDRP settings unavailable.");
                 return;
             }
@@ -102,7 +101,7 @@ internal static class HDRPReflectionHelper
             Type concreteType = ResolveIl2CppConcreteType(pipelineAsset);
             if (concreteType != null && concreteType != t)
             {
-                DebugLog(
+                LogDebug(
                     $"IL2CPP type resolution: GetType()={t.Name}, " +
                     $"concrete IL2CPP type={concreteType.Name}. Using concrete type.");
                 t = concreteType;
@@ -111,7 +110,7 @@ internal static class HDRPReflectionHelper
                 if (castAsset != null && castAsset != (object)pipelineAsset)
                 {
                     HdrpAssetRef = castAsset;
-                    DebugLog(
+                    LogDebug(
                         $"HDRP Asset re-wrapped: managed type now {castAsset.GetType().Name}");
                 }
             }
@@ -121,7 +120,7 @@ internal static class HDRPReflectionHelper
             try
             {
                 _cachedHdrpAssetInstanceId = pipelineAsset.GetInstanceID();
-                DebugLog(
+                LogDebug(
                     $"HDRP Asset cached: '{pipelineAsset.name}' (instanceID={_cachedHdrpAssetInstanceId})");
             }
             catch
@@ -139,26 +138,26 @@ internal static class HDRPReflectionHelper
                     if (RenderPipelineSettingsRef != null)
                     {
                         RenderPipelineSettingsType = RenderPipelineSettingsRef.GetType();
-                        DebugLog(
+                        LogDebug(
                             $"RenderPipelineSettings resolved: type={RenderPipelineSettingsType.FullName}");
                         CacheSupportFlagProperties();
                         CacheShadowInitProperties();
                     }
                     else
                     {
-                        Plugin.Log.LogWarning(
+                        Plugin.LogWarning(
                             "currentPlatformRenderPipelineSettings returned null.");
                     }
                 }
                 catch (Exception ex)
                 {
-                    Plugin.Log.LogWarning(
+                    Plugin.LogWarning(
                         $"Failed to read currentPlatformRenderPipelineSettings: {ex.Message}");
                 }
             }
             else
             {
-                Plugin.Log.LogWarning(
+                Plugin.LogWarning(
                     "currentPlatformRenderPipelineSettings property not found on " + t.FullName);
                 TryFindSettingsViaInternalField(t);
             }
@@ -167,7 +166,7 @@ internal static class HDRPReflectionHelper
         }
         catch (Exception ex)
         {
-            Plugin.Log.LogWarning($"Failed to cache HDRP reflection: {ex.Message}");
+            Plugin.LogWarning($"Failed to cache HDRP reflection: {ex.Message}");
         }
     }
 
@@ -217,14 +216,14 @@ internal static class HDRPReflectionHelper
             PropHdShadowInitParams = FindProp(RenderPipelineSettingsType, "hdShadowInitParams");
             if (PropHdShadowInitParams == null)
             {
-                DebugLog("hdShadowInitParams property not found on RenderPipelineSettings.");
+                LogDebug("hdShadowInitParams property not found on RenderPipelineSettings.");
                 return;
             }
 
             HdShadowInitParamsRef = PropHdShadowInitParams.GetValue(RenderPipelineSettingsRef);
             if (HdShadowInitParamsRef == null)
             {
-                DebugLog("hdShadowInitParams returned null.");
+                LogDebug("hdShadowInitParams returned null.");
                 return;
             }
 
@@ -244,14 +243,14 @@ internal static class HDRPReflectionHelper
             string maxAreaVal = PropMaxAreaShadowMapResolution != null ? SafeGetInt(PropMaxAreaShadowMapResolution, HdShadowInitParamsRef).ToString() : "N/A";
             string areaFilterVal = PropAreaShadowFilteringQuality != null ? SafeGetEnum(PropAreaShadowFilteringQuality, HdShadowInitParamsRef) : "N/A";
 
-            DebugLog(
+            LogDebug(
                 $"HDShadowInitParams cached: maxShadowRequests={maxReqVal}, " +
                 $"maxDirShadowRes={maxDirVal}, maxPuncShadowRes={maxPuncVal}, " +
                 $"maxAreaShadowRes={maxAreaVal}, areaFilterQuality={areaFilterVal}");
         }
         catch (Exception ex)
         {
-            Plugin.Log.LogWarning($"Failed to cache shadow init properties: {ex.Message}");
+            Plugin.LogWarning($"Failed to cache shadow init properties: {ex.Message}");
         }
     }
 
@@ -275,7 +274,7 @@ internal static class HDRPReflectionHelper
                 if (RenderPipelineSettingsRef != null)
                 {
                     RenderPipelineSettingsType = RenderPipelineSettingsRef.GetType();
-                    DebugLog(
+                    LogDebug(
                         $"RenderPipelineSettings resolved via m_RenderPipelineSettings field: " +
                         $"type={RenderPipelineSettingsType.FullName}");
                     CacheSupportFlagProperties();
@@ -284,14 +283,14 @@ internal static class HDRPReflectionHelper
             }
             else
             {
-                Plugin.Log.LogWarning(
+                Plugin.LogWarning(
                     "Neither currentPlatformRenderPipelineSettings property nor " +
                     "m_RenderPipelineSettings field found on HDRP Asset.");
             }
         }
         catch (Exception ex)
         {
-            DebugLog($"Fallback settings field search failed: {ex.Message}");
+            LogDebug($"Fallback settings field search failed: {ex.Message}");
         }
     }
 
@@ -307,7 +306,7 @@ internal static class HDRPReflectionHelper
         string sssVal = PropSupportSubsurfaceScattering != null ? SafeGetBool(PropSupportSubsurfaceScattering, RenderPipelineSettingsRef).ToString() : "N/A";
         string decalsVal = PropSupportDecals != null ? SafeGetBool(PropSupportDecals, RenderPipelineSettingsRef).ToString() : "N/A";
 
-        DebugLog(
+        LogDebug(
             $"HDRP Asset: {assetName} ({HdrpAssetType?.Name}). " +
             $"RenderPipelineSettings: {(RenderPipelineSettingsRef != null ? "resolved" : "NOT FOUND")}. " +
             $"Key flags: supportSSAO={ssaoVal}, " +
@@ -341,12 +340,12 @@ internal static class HDRPReflectionHelper
                 prop.SetValue(refObject, value);
                 changed++;
 
-                DebugLog(
+                LogDebug(
                     $"HDRP Asset support flag: {name} = {current} -> {value}");
             }
             catch (Exception ex)
             {
-                Plugin.Log.LogWarning(
+                Plugin.LogWarning(
                     $"Could not write support flag {name}: {ex.Message}");
             }
         }
@@ -354,7 +353,7 @@ internal static class HDRPReflectionHelper
         if (changed > 0)
         {
             WriteSettingsBackToAsset();
-            DebugLog(
+            LogDebug(
                 $"HDRP Asset support flags: {changed} flag(s) changed, wrote settings back to asset.");
         }
 
@@ -384,7 +383,7 @@ internal static class HDRPReflectionHelper
             !disableDecals && !disableDistortion && !disableSSRTransparent &&
             !disableScreenSpaceLensFlare && !disableDataDrivenLensFlare)
         {
-            DebugLog("Pipeline support flags: no flags requested for disable, skipping.");
+            LogDebug("Pipeline support flags: no flags requested for disable, skipping.");
             return;
         }
 
@@ -408,23 +407,23 @@ internal static class HDRPReflectionHelper
 
         if (changed == 0)
         {
-            DebugLog("Pipeline support flags: all requested flags already at target values.");
+            LogDebug("Pipeline support flags: all requested flags already at target values.");
         }
 
         string[] arr = [];//"dynamicResolutionSettings"];//["postProcessSettings", "dynamicResolutionSettings", "postProcessQualitySettings", "lightSettings", "lightingQualitySettings"];
         foreach (var item in arr)
         {
-            DebugLog($"Name: {RenderPipelineSettingsType.GetProperty(item).Name} / Read: {RenderPipelineSettingsType} / Write: {RenderPipelineSettingsType}");
+            LogDebug($"Name: {RenderPipelineSettingsType.GetProperty(item).Name} / Read: {RenderPipelineSettingsType} / Write: {RenderPipelineSettingsType}");
             foreach (var p in RenderPipelineSettingsType.GetProperty(item).GetValue(RenderPipelineSettingsRef).GetType().GetProperties())
             {
                 try
                 {
-                    DebugLog($"Name: {p.Name} / Read: {p.CanRead} / Write: {p.CanWrite}");
-                    DebugLog("Value: " + p.GetValue(RenderPipelineSettingsType.GetProperty(item).GetValue(RenderPipelineSettingsRef)).ToString());
+                    LogDebug($"Name: {p.Name} / Read: {p.CanRead} / Write: {p.CanWrite}");
+                    LogDebug("Value: " + p.GetValue(RenderPipelineSettingsType.GetProperty(item).GetValue(RenderPipelineSettingsRef)).ToString());
                 }
                 catch (System.Exception)
                 {
-                    DebugLog("Err");
+                    LogDebug("Err");
                 }
             }
             // DebugLog($"Name: {item.Name} / Read: {item.CanRead} / Write: {item.CanWrite}");
@@ -472,7 +471,7 @@ internal static class HDRPReflectionHelper
         }
         catch (Exception ex)
         {
-            DebugLog($"Could not write settings back to HDRP Asset: {ex.Message}");
+            LogDebug($"Could not write settings back to HDRP Asset: {ex.Message}");
         }
     }
 
@@ -489,12 +488,11 @@ internal static class HDRPReflectionHelper
     internal static void ApplyShadowInitParams(
         int maxShadowRequests,
         int maxDirectionalShadowMapResolution,
-        int maxAreaShadowMapResolution,
-        int areaShadowFilteringQuality)
+        int maxAreaShadowMapResolution)
     {
         if (HdShadowInitParamsRef == null || HdShadowInitParamsType == null)
         {
-            DebugLog("Shadow init params: not cached, skipping.");
+            LogDebug("Shadow init params: not cached, skipping.");
             return;
         }
 
@@ -509,18 +507,21 @@ internal static class HDRPReflectionHelper
         if (maxAreaShadowMapResolution > 0)
             anyChanged |= WriteShadowInt(PropMaxAreaShadowMapResolution, "maxAreaShadowMapResolution", maxAreaShadowMapResolution);
 
-        if (areaShadowFilteringQuality >= 0)
-            anyChanged |= WriteShadowEnum(PropAreaShadowFilteringQuality, "areaShadowFilteringQuality", areaShadowFilteringQuality);
+        if (maxAreaShadowMapResolution > 0)
+            anyChanged |= WriteShadowInt(PropMaxAreaShadowMapResolution, "maxAreaShadowMapResolution", maxAreaShadowMapResolution);
+
+        // if (areaShadowFilteringQuality >= 0)
+        //     anyChanged |= WriteShadowEnum(PropAreaShadowFilteringQuality, "areaShadowFilteringQuality", areaShadowFilteringQuality);
 
         if (anyChanged)
         {
             WriteShadowInitParamsBack();
             WriteSettingsBackToAsset();
-            DebugLog("Shadow init params: wrote changes back to HDRP Asset.");
+            LogDebug("Shadow init params: wrote changes back to HDRP Asset.");
         }
         else
         {
-            DebugLog("Shadow init params: all values already at target.");
+            LogDebug("Shadow init params: all values already at target.");
         }
     }
 
@@ -534,7 +535,7 @@ internal static class HDRPReflectionHelper
     {
         if (prop == null)
         {
-            DebugLog($"Shadow param {name}: property not found, skipping.");
+            LogDebug($"Shadow param {name}: property not found, skipping.");
             return false;
         }
 
@@ -550,17 +551,17 @@ internal static class HDRPReflectionHelper
 
             if (current == effective)
             {
-                DebugLog($"Shadow param {name}: already {current} (<= target {targetValue}), no change.");
+                LogDebug($"Shadow param {name}: already {current} (<= target {targetValue}), no change.");
                 return false;
             }
 
             prop.SetValue(HdShadowInitParamsRef, effective);
-            DebugLog($"Shadow param: {name} = {current} -> {effective} (target was {targetValue})");
+            LogDebug($"Shadow param: {name} = {current} -> {effective} (target was {targetValue})");
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.Log.LogWarning($"Could not write shadow param {name}: {ex.Message}");
+            Plugin.LogWarning($"Could not write shadow param {name}: {ex.Message}");
             return false;
         }
     }
@@ -584,7 +585,7 @@ internal static class HDRPReflectionHelper
     {
         if (prop == null)
         {
-            DebugLog($"Shadow param {name}: property not found, skipping.");
+            LogDebug($"Shadow param {name}: property not found, skipping.");
             return false;
         }
 
@@ -613,17 +614,17 @@ internal static class HDRPReflectionHelper
 
             if (string.Equals(currentStr, effectiveStr, StringComparison.OrdinalIgnoreCase))
             {
-                DebugLog($"Shadow param {name}: already {currentStr} (<= target {targetValue}), no change.");
+                LogDebug($"Shadow param {name}: already {currentStr} (<= target {targetValue}), no change.");
                 return false;
             }
 
             prop.SetValue(HdShadowInitParamsRef, effectiveEnum);
-            DebugLog($"Shadow param: {name} = {currentStr} -> {effectiveStr} (target was {targetValue})");
+            LogDebug($"Shadow param: {name} = {currentStr} -> {effectiveStr} (target was {targetValue})");
             return true;
         }
         catch (Exception ex)
         {
-            Plugin.Log.LogWarning($"Could not write shadow param {name}: {ex.Message}");
+            Plugin.LogWarning($"Could not write shadow param {name}: {ex.Message}");
             return false;
         }
     }
@@ -644,7 +645,7 @@ internal static class HDRPReflectionHelper
             if (PropHdShadowInitParams.GetSetMethod(true) != null)
             {
                 PropHdShadowInitParams.SetValue(RenderPipelineSettingsRef, HdShadowInitParamsRef);
-                DebugLog("Wrote HDShadowInitParams back via property setter.");
+                LogDebug("Wrote HDShadowInitParams back via property setter.");
                 return;
             }
 
@@ -656,13 +657,13 @@ internal static class HDRPReflectionHelper
                 if (field != null)
                 {
                     field.SetValue(RenderPipelineSettingsRef, HdShadowInitParamsRef);
-                    DebugLog("Wrote HDShadowInitParams back via field.");
+                    LogDebug("Wrote HDShadowInitParams back via field.");
                 }
             }
         }
         catch (Exception ex)
         {
-            DebugLog($"Could not write HDShadowInitParams back: {ex.Message}");
+            LogDebug($"Could not write HDShadowInitParams back: {ex.Message}");
         }
     }
 
@@ -684,14 +685,14 @@ internal static class HDRPReflectionHelper
 
             if (currentId == _cachedHdrpAssetInstanceId)
             {
-                DebugLog($"[AssetStaleCheck] Cache valid (instanceID={currentId}).");
+                LogDebug($"[AssetStaleCheck] Cache valid (instanceID={currentId}).");
                 return false;
             }
 
             string currentName = "unknown";
             try { currentName = currentAsset.name; } catch { }
 
-            DebugLog(
+            LogDebug(
                 $"[AssetStaleCheck] HDRP Asset CHANGED! " +
                 $"Cached instanceID={_cachedHdrpAssetInstanceId}, " +
                 $"Current='{currentName}' (instanceID={currentId}). " +
@@ -702,7 +703,7 @@ internal static class HDRPReflectionHelper
         }
         catch (Exception ex)
         {
-            DebugLog($"CheckHdrpAssetStale failed: {ex.Message}");
+            LogDebug($"CheckHdrpAssetStale failed: {ex.Message}");
             return false;
         }
     }
@@ -741,7 +742,7 @@ internal static class HDRPReflectionHelper
         PropMaxAreaShadowMapResolution = null;
         PropAreaShadowFilteringQuality = null;
 
-        DebugLog("HDRP reflection cache invalidated.");
+        LogDebug("HDRP reflection cache invalidated.");
     }
 
     // ==================================================================
@@ -758,11 +759,11 @@ internal static class HDRPReflectionHelper
     {
         if (RenderPipelineSettingsRef == null || RenderPipelineSettingsType == null)
         {
-            DebugLog("[ShadowDiscover] RenderPipelineSettings not available.");
+            LogDebug("[ShadowDiscover] RenderPipelineSettings not available.");
             return;
         }
 
-        DebugLog("[ShadowDiscover] === RenderPipelineSettings shadow-related properties ===");
+        LogDebug("[ShadowDiscover] === RenderPipelineSettings shadow-related properties ===");
 
         try
         {
@@ -777,7 +778,7 @@ internal static class HDRPReflectionHelper
                 try { val = prop.GetValue(RenderPipelineSettingsRef)?.ToString() ?? "null"; }
                 catch (Exception ex) { val = $"<error: {ex.Message}>"; }
 
-                DebugLog(
+                LogDebug(
                     $"[ShadowDiscover] {RenderPipelineSettingsType.Name}.{prop.Name} " +
                     $"({prop.PropertyType.Name}) = {val}");
 
@@ -797,10 +798,10 @@ internal static class HDRPReflectionHelper
         }
         catch (Exception ex)
         {
-            Plugin.Log.LogWarning($"[ShadowDiscover] Error enumerating properties: {ex.Message}");
+            Plugin.LogWarning($"[ShadowDiscover] Error enumerating properties: {ex.Message}");
         }
 
-        DebugLog("[ShadowDiscover] === End shadow property dump ===");
+        LogDebug("[ShadowDiscover] === End shadow property dump ===");
     }
 
     private static void DumpNestedShadowProps(object obj, string parentName)
@@ -817,7 +818,7 @@ internal static class HDRPReflectionHelper
                 try { val = prop.GetValue(obj)?.ToString() ?? "null"; }
                 catch (Exception ex) { val = $"<error: {ex.Message}>"; }
 
-                DebugLog(
+                LogDebug(
                     $"[ShadowDiscover]   {parentName}.{prop.Name} " +
                     $"({prop.PropertyType.Name}) = {val}");
             }
@@ -910,12 +911,12 @@ internal static class HDRPReflectionHelper
             if (intPtrCtor == null) return il2cppObj;
 
             object castObj = intPtrCtor.Invoke(new object[] { pointer });
-            DebugLog($"RuntimeCast: {il2cppObj.GetType().Name} -> {concreteType.Name}");
+            LogDebug($"RuntimeCast: {il2cppObj.GetType().Name} -> {concreteType.Name}");
             return castObj;
         }
         catch (Exception ex)
         {
-            Plugin.Log.LogWarning(
+            Plugin.LogWarning(
                 $"RuntimeCast failed ({il2cppObj.GetType().Name} -> {concreteType.Name}): {ex.Message}");
             return il2cppObj;
         }

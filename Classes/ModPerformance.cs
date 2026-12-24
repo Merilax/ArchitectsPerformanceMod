@@ -7,6 +7,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.SceneManagement;
 using UnityEngine.VFX;
+using UniverseLib;
 
 namespace ArchPerformanceMod;
 
@@ -20,9 +21,16 @@ public class ModPerformance
 		public GPUInstancerDetailManager GaiaDetail;
 		public GPUInstancerTerrainSettings GaiaTerrain;
 	}
+	public struct DefaultHDShadowParams
+	{
+		public int maxRequests;
+		public int maxAreaResolution;
+		public int maxDirectionalResolution;
+	}
 	public static readonly string[] vanillaScenes = ["Grass_01", "Grass_02", "Canyon_01", "Canyon_02", "Cyber_01", "Cyber_02", "Sea_01", "Sea_02", "Sky_01", "Moon_01"];
 	private static Scene activeStage;
 	private static SceneSettingTargets circuitSettingTargets;
+	private static DefaultHDShadowParams defaultHDShadowParams = new() { maxAreaResolution = -1, maxDirectionalResolution = -1, maxRequests = -1 };
 
 	public static GameObject GetEnvironmentObj()
 	{
@@ -86,8 +94,8 @@ public class ModPerformance
 			}
 			catch (System.Exception ex)
 			{
-				Plugin.Log.LogError("Could not find Reflection objects. See below:");
-				Plugin.Log.LogError(ex);
+				Plugin.LogError("Could not find Reflection objects. See below:");
+				Plugin.LogError(ex);
 			}
 
 		SceneGraphicSwitcher sceneGraphicSwitcher = GameObject.FindObjectsOfType<SceneGraphicSwitcher>()?.FirstOrDefault(e => e.name != "Misc", null);
@@ -104,6 +112,20 @@ public class ModPerformance
 		ApplyParticlesInRace();
 		SetSunShadows(ModSettings.confSunlightShadows.Value);
 		SetGaiaDetailManager(ModSettings.confGaiaDetailManager.Value);
+	}
+
+	public static void OnVanillaGraphicsChange()
+	{
+		var hdParamsRef = HDRPReflectionHelper.HdShadowInitParamsRef;
+		if (hdParamsRef == null)
+			defaultHDShadowParams = new() { maxAreaResolution = -1, maxDirectionalResolution = -1, maxRequests = -1 };
+		else
+			defaultHDShadowParams = new()
+			{
+				maxAreaResolution = HDRPReflectionHelper.SafeGetInt(HDRPReflectionHelper.PropMaxAreaShadowMapResolution, hdParamsRef),
+				maxDirectionalResolution = HDRPReflectionHelper.SafeGetInt(HDRPReflectionHelper.PropMaxDirectionalShadowMapResolution, hdParamsRef),
+				maxRequests = HDRPReflectionHelper.SafeGetInt(HDRPReflectionHelper.PropMaxShadowRequests, hdParamsRef),
+			};
 	}
 
 	public static void SetGlobalIllumination(bool toSet)
@@ -193,7 +215,7 @@ public class ModPerformance
 		{
 			case ModSettings.AntialiasingEnum.FXAA:
 				cameraData.antialiasing = HDAdditionalCameraData.AntialiasingMode.FastApproximateAntialiasing; break;
-			case ModSettings.AntialiasingEnum.MSAA:
+			case ModSettings.AntialiasingEnum.SMAA:
 				camera.allowMSAA = true;
 				cameraData.antialiasing = HDAdditionalCameraData.AntialiasingMode.SubpixelMorphologicalAntiAliasing; break;
 			case ModSettings.AntialiasingEnum.TAA:
@@ -204,20 +226,28 @@ public class ModPerformance
 		}
 	}
 
-	public static void SetShadowQuality(ModSettings.StrengthEnum toSet)
+	public static void SetShadowQuality(ModSettings.FractionalEnum toSet)
 	{
+		if (defaultHDShadowParams.maxRequests < 0 || defaultHDShadowParams.maxAreaResolution < 0 || defaultHDShadowParams.maxDirectionalResolution < 0)
+		{
+			Plugin.LogWarning("Shadow Parameters not initialized.");
+			return;
+		}
+
+		float mult = 1;
 		switch (toSet)
 		{
-			case ModSettings.StrengthEnum.def:
-				HDRPReflectionHelper.ApplyShadowInitParams(256, 4096, 2048, 1);
-				break;
-			case ModSettings.StrengthEnum.optimized:
-				HDRPReflectionHelper.ApplyShadowInitParams(64, 1024, 1024, 1);
-				break;
-			case ModSettings.StrengthEnum.aggresive:
-				HDRPReflectionHelper.ApplyShadowInitParams(32, 512, 512, 1);
-				break;
+			case ModSettings.FractionalEnum.Double:
+				mult = 2; break;
+			case ModSettings.FractionalEnum.Default:
+				mult = 1; break;
+			case ModSettings.FractionalEnum.Half:
+				mult = .5f; break;
+			case ModSettings.FractionalEnum.Quarter:
+				mult = .25f; break;
 		}
+
+		HDRPReflectionHelper.ApplyShadowInitParams((int)Math.Clamp(defaultHDShadowParams.maxRequests * mult, 16, 256), (int)(defaultHDShadowParams.maxDirectionalResolution * mult), (int)(defaultHDShadowParams.maxAreaResolution * mult));
 	}
 
 	public static void SetMachineParticles(ArchEmperorLib.ModSettingsManager.QuantityEnum toSet)

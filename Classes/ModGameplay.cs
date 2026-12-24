@@ -28,7 +28,7 @@ public class ModGameplay
 			}
 			catch (Exception ex)
 			{
-				Plugin.Log.LogError(ex);
+				Plugin.LogError(ex);
 			}
 		}
 	}

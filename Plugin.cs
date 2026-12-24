@@ -19,7 +19,7 @@ namespace ArchPerformanceMod;
 public class Plugin : BasePlugin
 {
 	internal static new ManualLogSource Log;
-	private static readonly bool verboseLogging = false;
+	private static ConfigEntry<bool> debugEnabled;
 	public static ConfigFile config;
 	private static JsonSerializerOptions serializerOptions;
 	public static ConfigData customConfig = new();
@@ -33,9 +33,10 @@ public class Plugin : BasePlugin
 
 		// Plugin startup logic
 		Log = BepInEx.Logging.Logger.CreateLogSource("ArchPerformance");
-		Log.LogInfo($"Loading plugin patches...");
+		LogInfo($"Loading plugin patches...");
 
 		config = Config;
+		debugEnabled = config.Bind("General", "Debug", false, "Log debug events to console.");
 
 		string bundlePath = Path.Combine(Paths.PluginPath, "ArchPerformanceMod", "archperformance_assets");
 		if (!File.Exists(bundlePath))
@@ -61,13 +62,15 @@ public class Plugin : BasePlugin
 
 		ModRegistry.Register(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION, RequirementScope.ClientOptional, VersionStrictness.None);
 
-		Log.LogInfo($"Done.");
+		LogInfo($"Done.");
 	}
 
 	public static void LogInfo(object data) => Log.LogInfo(data);
+	public static void LogWarning(object data) => Log.LogWarning(data);
+	public static void LogError(object data) => Log.LogError(data);
 	public static void LogDebug(object data)
 	{
-		if (verboseLogging) LogInfo(data);
+		if (debugEnabled.Value == true) Log.LogInfo(data);
 	}
 
 	public static void SaveConfig()
@@ -79,7 +82,7 @@ public class Plugin : BasePlugin
 		}
 		catch (Exception ex)
 		{
-			Log.LogError(ex);
+			LogError(ex);
 		}
 	}
 	private static void LoadConfig()
@@ -91,7 +94,7 @@ public class Plugin : BasePlugin
 		}
 		catch (Exception ex)
 		{
-			Log.LogError(ex);
+			LogError(ex);
 		}
 	}
 

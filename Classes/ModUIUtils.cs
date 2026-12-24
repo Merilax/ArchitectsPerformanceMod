@@ -138,7 +138,6 @@ public static class UIUtils
 	}
 	public static GameObject CreateSlider(float minValue, float maxValue, Transform parent, Action<float> callable = null)
 	{
-		Plugin.LogDebug("CreateSlider In");
 		GameObject sliderObj = new("Slider");
 		sliderObj.transform.SetParent(parent.transform);
 		Slider slider = sliderObj.AddComponent<Slider>();
@@ -205,7 +204,6 @@ public static class UIUtils
 		};
 		slider.colors = colorBlock;
 
-		Plugin.LogDebug("CreateSlider Out");
 		return sliderObj;
 	}
 	public static GameObject CreateLabel(string text, Transform parent, TMP_FontAsset font, Material fontMat, int fontSize = -1)
@@ -219,12 +217,10 @@ public static class UIUtils
 		Localization.OnLocaleChanged += () => textMesh.text = Localization.GetText(text);
 		if (fontSize != -1) textMesh.fontSize = fontSize;
 
-		Plugin.LogDebug("CreateLabel Out");
 		return label;
 	}
 	public static GameObject CreateButton(string text, Transform parent, TMP_FontAsset font, Material fontMat, Action callable, int fontSize = -1, int preferredHeight = 34)
 	{
-		Plugin.LogDebug("CreateButton In");
 		GameObject buttonObj = new("Button: " + text);
 		buttonObj.transform.SetParent(parent.transform);
 
@@ -272,7 +268,6 @@ public static class UIUtils
 		button.colors = colorBlock;
 		button.targetGraphic = image;
 
-		Plugin.LogDebug("CreateButton Out");
 		return buttonObj;
 	}
 	public static GameObject CreateDropdown(List<string> items, Transform parent, Action<int> callable, int fontSize = -1)
@@ -297,10 +292,11 @@ public static class UIUtils
 		dropdown.options = new();
 		for (int i = 0; i < items.Count; i++)
 		{
-			var optionData = new Dropdown.OptionData(Localization.GetText(items[i]));
+			string elem = items[i];
+			var optionData = new Dropdown.OptionData(Localization.GetText(elem));
 			dropdown.options.Add(optionData);
 			var option = dropdown.options[i];
-			Localization.OnLocaleChanged += () => option?.text = Localization.GetText(items[i]);
+			Localization.OnLocaleChanged += () => option?.text = Localization.GetText(elem);
 		}
 
 		dropdown.transition = Selectable.Transition.ColorTint;
