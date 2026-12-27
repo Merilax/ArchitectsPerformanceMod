@@ -4,7 +4,7 @@
     <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>ArchPerformanceMod</AssemblyName>
     <Product>Architect's Performance Mod</Product>
-    <Version>1.6.0</Version>
+    <Version>1.6.1</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
     <RestoreAdditionalProjectSources>
@@ -22,6 +22,9 @@
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
     <Reference Include="Assembly-CSharp">
       <HintPath>..\lib\Public\Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="ArchEmperorLib">
+      <HintPath>..\lib\ArchEmperorLib.dll</HintPath>
     </Reference>
     <Reference Include="Il2Cppmscorlib">
       <HintPath>..\lib\Public\Il2Cppmscorlib.dll</HintPath>
@@ -55,9 +58,6 @@
     </Reference>
     <Reference Include="UnityEngine.VFX">
       <HintPath>..\lib\Public\UnityEngine.VFXModule.dll</HintPath>
-    </Reference>
-    <Reference Include="ArchEmperorLib">
-      <HintPath>..\lib\ArchEmperorLib.dll</HintPath>
     </Reference>
     <Reference Include="UniverseLib">
       <HintPath>..\lib\UniverseLib.BIE.IL2CPP.Interop.dll</HintPath>

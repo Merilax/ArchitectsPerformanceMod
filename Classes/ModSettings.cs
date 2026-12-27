@@ -11,7 +11,7 @@ namespace ArchPerformanceMod;
 public class ModSettings
 {
 	// Enums
-	private static PerformancePresets currentPreset;
+	public enum PerformancePresets { Vanilla, Optimized, Overdrive, Custom, }
 	public enum ToggleEnum { off, on }
 	public enum TieredEnum { low, medium, high }
 	public enum TieredWithOffEnum { off, low, medium, high }
@@ -71,6 +71,7 @@ public class ModSettings
 		{PerformancePresets.Custom, Localization.Items.PRESET_CUSTOM},
 	};
 
+	// Setting options
 	public static readonly IReadOnlyList<ToggleEnum> toggleEnums = [ToggleEnum.off, ToggleEnum.on];
 	public static readonly IReadOnlyList<TieredEnum> tieredEnums = [TieredEnum.low, TieredEnum.medium, TieredEnum.high];
 	public static readonly IReadOnlyList<TieredWithOffEnum> tieredWithDisabledEnums = [TieredWithOffEnum.off, TieredWithOffEnum.low, TieredWithOffEnum.medium, TieredWithOffEnum.high];
@@ -123,6 +124,7 @@ public class ModSettings
 	public static SettingBlock settingBlock = new();
 
 	// Vars
+	private static PerformancePresets currentPreset;
 	private static bool once = false;
 	private static bool init = false;
 	private static bool delayedInit = false;
@@ -352,12 +354,4 @@ public class ModSettings
 	{
 		delayedInit = false;
 	}
-}
-
-public enum PerformancePresets
-{
-	Vanilla,
-	Optimized,
-	Overdrive,
-	Custom,
 }
