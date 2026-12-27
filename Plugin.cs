@@ -68,10 +68,7 @@ public class Plugin : BasePlugin
 	public static void LogInfo(object data) => Log.LogInfo(data);
 	public static void LogWarning(object data) => Log.LogWarning(data);
 	public static void LogError(object data) => Log.LogError(data);
-	public static void LogDebug(object data)
-	{
-		if (debugEnabled.Value == true) Log.LogInfo(data);
-	}
+	public static void LogDebug(object data) { if (debugEnabled.Value == true) Log.LogInfo(data); }
 
 	public static void SaveConfig()
 	{
@@ -146,6 +143,8 @@ public class MainMenuPatch
 		ModManager.OnModSettignsRefresh += guid => { if (guid == MyPluginInfo.PLUGIN_GUID) ModSettings.RefreshEntries(); };
 		ModManager.OnModSettignsCancel += guid => { if (guid == MyPluginInfo.PLUGIN_GUID) ModSettings.RefreshEntries(); };
 		ModManager.OnModSettignsApply += guid => { if (guid == MyPluginInfo.PLUGIN_GUID) ModSettings.OnSettingsApply(); };
+
+		ModManager.SetModStatus(MyPluginInfo.PLUGIN_GUID, ModManager.ModStatusEnum.OK);
 	}
 
 	private static CreditBlock MakeCredits()
