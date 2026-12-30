@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using ArchEmperorLib;
 using GPUInstancer;
 using HarmonyLib;
 using UnityEngine;
@@ -117,7 +118,7 @@ public class ModPerformance
 	{
 		var hdParamsRef = HDRPReflectionHelper.HdShadowInitParamsRef;
 		if (hdParamsRef == null)
-			defaultHDShadowParams = new() { maxAreaResolution = -1, maxDirectionalResolution = -1, maxRequests = -1 };
+			defaultHDShadowParams = new();
 		else
 			defaultHDShadowParams = new()
 			{
@@ -159,29 +160,29 @@ public class ModPerformance
 		if (SceneManager.GetActiveScene().name != "MainMenu") ApplyReflectionsInRace();
 	}
 
-	public static void SetChromaAberration(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetChromaAberration(ModSettingsManager.ToggleEnum toSet)
 	{
 		GetPostProcessVolume().profile.TryGet(out ChromaticAberration chroma);
-		chroma?.active = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
+		chroma?.active = toSet == ModSettingsManager.ToggleEnum.on;
 	}
 
-	public static void SetVignette(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetVignette(ModSettingsManager.ToggleEnum toSet)
 	{
 		GetEnvironmentObj().transform.Find("Vol").Find("PostProcess").GetComponent<Volume>().profile.TryGet(out Vignette vignette);
-		vignette?.active = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
+		vignette?.active = toSet == ModSettingsManager.ToggleEnum.on;
 	}
 
-	public static void SetShadowTones(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetShadowTones(ModSettingsManager.ToggleEnum toSet)
 	{
 		GetEnvironmentObj().transform.Find("Vol").Find("PostProcess").GetComponent<Volume>().profile.TryGet(out Tonemapping tonemapping);
-		tonemapping?.active = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
+		tonemapping?.active = toSet == ModSettingsManager.ToggleEnum.on;
 	}
 
-	public static void SetDockLights(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetDockLights(ModSettingsManager.ToggleEnum toSet)
 	{
 		if (SceneManager.GetActiveScene().name == "Georama") return;
 
-		bool input = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
+		bool input = toSet == ModSettingsManager.ToggleEnum.on;
 
 		GameObject dockRootObj = SceneManager.GetSceneByName("MainMenu").GetRootGameObjects().First(item => item.name == "World_PlayerDock");
 
@@ -249,7 +250,7 @@ public class ModPerformance
 		HDRPReflectionHelper.ApplyShadowInitParams((int)Math.Clamp(defaultHDShadowParams.maxRequests * mult, 16, 256), (int)(defaultHDShadowParams.maxDirectionalResolution * mult), (int)(defaultHDShadowParams.maxAreaResolution * mult));
 	}
 
-	public static void SetMachineParticles(ArchEmperorLib.ModSettingsManager.QuantityEnum toSet)
+	public static void SetMachineParticles(ModSettingsManager.QuantityEnum toSet)
 	{
 		if (SceneManager.GetActiveScene().name == "Georama") return;
 
@@ -261,7 +262,7 @@ public class ModPerformance
 		ApplyParticlesInRace();
 	}
 
-	public static void SetExtendCameraRenderDistance(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetExtendCameraRenderDistance(ModSettingsManager.ToggleEnum toSet)
 	{
 		Camera camera = null;
 		// HDAdditionalCameraData cameraData = null;
@@ -282,41 +283,41 @@ public class ModPerformance
 		camera.farClipPlane = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.off ? 2000 : 20000;
 	}
 
-	public static void SetSunShadows(ModSettings.MainMenuOnlyEnum toSet)
+	public static void SetSunShadows(ModSettingsManager.MainMenuOnlyEnum toSet)
 	{
 		if (circuitSettingTargets.sunlight == null) return;
 
 		var baked = circuitSettingTargets.sunlight.bakingOutput;
-		baked.lightmapBakeType = toSet == ModSettings.MainMenuOnlyEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
+		baked.lightmapBakeType = toSet == ModSettingsManager.MainMenuOnlyEnum.on ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
 		circuitSettingTargets.sunlight.bakingOutput = baked;
 
-		circuitSettingTargets.sunlight.shadows = toSet == ModSettings.MainMenuOnlyEnum.on ? LightShadows.Soft : LightShadows.None;
+		circuitSettingTargets.sunlight.shadows = toSet == ModSettingsManager.MainMenuOnlyEnum.on ? LightShadows.Soft : LightShadows.None;
 	}
-	public static void SetSunShadowsInMain(ModSettings.MainMenuOnlyEnum toSet)
+	public static void SetSunShadowsInMain(ModSettingsManager.MainMenuOnlyEnum toSet)
 	{
 		var env = SceneManager.GetSceneByName("MainMenu").GetRootGameObjects().FirstOrDefault(item => item.name == "Enviroment", null);
 		if (env == null) return;
 		var light = env.transform.GetChild(0).GetComponent<Light>();
 
 		var baked = light.bakingOutput;
-		baked.lightmapBakeType = toSet != ModSettings.MainMenuOnlyEnum.off ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
+		baked.lightmapBakeType = toSet != ModSettingsManager.MainMenuOnlyEnum.off ? LightmapBakeType.Mixed : LightmapBakeType.Realtime;
 		light.bakingOutput = baked;
 
-		light.shadows = toSet != ModSettings.MainMenuOnlyEnum.off ? LightShadows.Hard : LightShadows.None;
+		light.shadows = toSet != ModSettingsManager.MainMenuOnlyEnum.off ? LightShadows.Hard : LightShadows.None;
 	}
 
-	public static void SetGaiaDetailManager(ArchEmperorLib.ModSettingsManager.ToggleEnum toSet)
+	public static void SetGaiaDetailManager(ModSettingsManager.ToggleEnum toSet)
 	{
 		if (circuitSettingTargets.GaiaDetail == null) return;
-		circuitSettingTargets.GaiaDetail.enabled = toSet == ArchEmperorLib.ModSettingsManager.ToggleEnum.on;
+		circuitSettingTargets.GaiaDetail.enabled = toSet == ModSettingsManager.ToggleEnum.on;
 	}
 
-	private static void SetSpecificMachineParticles(Transform playerVFX, ArchEmperorLib.ModSettingsManager.QuantityEnum toSet, bool isMainPlayer = false)
+	private static void SetSpecificMachineParticles(Transform playerVFX, ModSettingsManager.QuantityEnum toSet, bool isMainPlayer = false)
 	{
 		if (isMainPlayer)
 		{
 			GameObject worldFragments = playerVFX.Find("WorldFragments").gameObject;
-			worldFragments.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
+			worldFragments.active = toSet == ModSettingsManager.QuantityEnum.full;
 		}
 		GameObject warpVFX = playerVFX.Find("WarpVFX").gameObject;
 		GameObject sandEffects = playerVFX.Find("SandEffects").gameObject;
@@ -328,28 +329,28 @@ public class ModPerformance
 		GameObject floatParticles = playerVFX.Find("Float_Around_Particle").gameObject;
 		GameObject velocityParticles = playerVFX.Find("VelocityParticle").gameObject;
 
-		warpVFX.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		sandEffects.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		waterEffects.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		waterInteraction.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		steamEffects.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full || toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.reduced;
-		structureEffects.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full || toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.reduced;
+		warpVFX.active = toSet == ModSettingsManager.QuantityEnum.full;
+		sandEffects.active = toSet == ModSettingsManager.QuantityEnum.full;
+		waterEffects.active = toSet == ModSettingsManager.QuantityEnum.full;
+		waterInteraction.active = toSet == ModSettingsManager.QuantityEnum.full;
+		steamEffects.active = toSet == ModSettingsManager.QuantityEnum.full || toSet == ModSettingsManager.QuantityEnum.reduced;
+		structureEffects.active = toSet == ModSettingsManager.QuantityEnum.full || toSet == ModSettingsManager.QuantityEnum.reduced;
 
-		breakEffects.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full || toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.reduced;
+		breakEffects.active = toSet == ModSettingsManager.QuantityEnum.full || toSet == ModSettingsManager.QuantityEnum.reduced;
 		for (int i = 0; i < breakEffects.transform.childCount; i++)
-			breakEffects.transform.GetChild(i).gameObject.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
+			breakEffects.transform.GetChild(i).gameObject.active = toSet == ModSettingsManager.QuantityEnum.full;
 
-		floatParticles.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full || toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.reduced;
-		floatParticles.transform.GetChild(0).gameObject.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		floatParticles.transform.GetChild(2).gameObject.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
+		floatParticles.active = toSet == ModSettingsManager.QuantityEnum.full || toSet == ModSettingsManager.QuantityEnum.reduced;
+		floatParticles.transform.GetChild(0).gameObject.active = toSet == ModSettingsManager.QuantityEnum.full;
+		floatParticles.transform.GetChild(2).gameObject.active = toSet == ModSettingsManager.QuantityEnum.full;
 
-		velocityParticles.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full || toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.reduced;
-		velocityParticles.transform.GetChild(0).gameObject.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		velocityParticles.transform.GetChild(3).gameObject.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
-		velocityParticles.transform.GetChild(4).gameObject.active = toSet == ArchEmperorLib.ModSettingsManager.QuantityEnum.full;
+		velocityParticles.active = toSet == ModSettingsManager.QuantityEnum.full || toSet == ModSettingsManager.QuantityEnum.reduced;
+		velocityParticles.transform.GetChild(0).gameObject.active = toSet == ModSettingsManager.QuantityEnum.full;
+		velocityParticles.transform.GetChild(3).gameObject.active = toSet == ModSettingsManager.QuantityEnum.full;
+		velocityParticles.transform.GetChild(4).gameObject.active = toSet == ModSettingsManager.QuantityEnum.full;
 
 		GameObject mechBody = playerVFX.parent.Find("ArchitectureComplex").gameObject;
-		SetModuleParticles(mechBody.transform, toSet != ArchEmperorLib.ModSettingsManager.QuantityEnum.none);
+		SetModuleParticles(mechBody.transform, toSet != ModSettingsManager.QuantityEnum.none);
 	}
 
 	private static void SetModuleParticles(Transform xform, bool toSet)
@@ -423,12 +424,12 @@ public class ModPerformance
 
 		HDRPReflectionHelper.ApplyPipelineSupportFlagBatch( // true = disabled
 			ModSettings.confReflections.Value != ModSettings.StrengthEnum.def, // SSR
-			ModSettings.confAmbientOcclusion.Value == ArchEmperorLib.ModSettingsManager.ToggleEnum.off, // Ambient Occlusion
-			ModSettings.confVolumetrics.Value == ModSettings.DioramaOnlyEnum.off, // Volumetrics // Disabled if not on
+			ModSettings.confAmbientOcclusion.Value == ModSettingsManager.ToggleEnum.off, // Ambient Occlusion
+			ModSettings.confVolumetrics.Value == ModSettingsManager.DioramaOnlyEnum.off, // Volumetrics // Disabled if not on
 			true, // Vol Clouds
 			true, // Subsurface Scattering
 			true, // Decals (already disabled by default)
-			ModSettings.confMachineParticles.Value != ArchEmperorLib.ModSettingsManager.QuantityEnum.full, // Distortion
+			ModSettings.confMachineParticles.Value != ModSettingsManager.QuantityEnum.full, // Distortion
 			ModSettings.confReflections.Value != ModSettings.StrengthEnum.def, // SSR Transparency
 			ModSettings.confReflections.Value != ModSettings.StrengthEnum.def, // Screen Space Lens Flare
 			ModSettings.confReflections.Value != ModSettings.StrengthEnum.def  // Data Driven Lens Flare
