@@ -19,7 +19,6 @@ namespace ArchPerformanceMod;
 public class Plugin : BasePlugin
 {
 	internal static new ManualLogSource Log;
-	private static ConfigEntry<bool> debugEnabled;
 	public static ConfigFile config;
 	private static JsonSerializerOptions serializerOptions;
 	public static ConfigData customConfig = new();
@@ -36,7 +35,6 @@ public class Plugin : BasePlugin
 		LogInfo($"Loading plugin patches...");
 
 		config = Config;
-		debugEnabled = config.Bind("General", "Debug", false, "Log debug events to console.");
 
 		string bundlePath = Path.Combine(Paths.PluginPath, "ArchPerformanceMod", "archperformance_assets");
 		if (!File.Exists(bundlePath))
@@ -60,7 +58,15 @@ public class Plugin : BasePlugin
 		if (configExists) LoadConfig();
 		else SaveConfig();
 
-		ModRegistry.Register(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION, RequirementScope.ClientOptional, VersionStrictness.None);
+		ModRecord record = new()
+		{
+			Id = MyPluginInfo.PLUGIN_GUID,
+			Name = MyPluginInfo.PLUGIN_NAME,
+			Version = MyPluginInfo.PLUGIN_VERSION,
+			Scope = RequirementScope.ClientOptional,
+			Strictness = VersionStrictness.None
+		};
+		ModRegistry.Register(record);
 
 		LogInfo($"Done.");
 	}
@@ -68,7 +74,7 @@ public class Plugin : BasePlugin
 	public static void LogInfo(object data) => Log.LogInfo(data);
 	public static void LogWarning(object data) => Log.LogWarning(data);
 	public static void LogError(object data) => Log.LogError(data);
-	public static void LogDebug(object data) { if (debugEnabled.Value == true) Log.LogInfo(data); }
+	public static void LogDebug(object data) { if (ModSettings.debugEnabled.Value == ModSettingsManager.ToggleEnum.on) Log.LogInfo(data); }
 
 	public static void SaveConfig()
 	{
@@ -126,13 +132,21 @@ public class ConfigData
 
 public class MainMenuPatch
 {
+	[HarmonyPrefix]
+	[HarmonyPatch(typeof(Scene_GameInit), nameof(Scene_GameInit.Start))]
+	private static void Preload()
+	{
+		Plugin.LogWarning("RUNNING");
+		ModSettings.debugEnabled = Plugin.config.Bind("General", "Debug", ModSettingsManager.ToggleEnum.off, "Generates additional logging data for debugging purposes. Keep off otherwise.");
+		ModSettings._confDebugMode = new(ArchEmperorLib.MyPluginInfo.PLUGIN_GUID, ModSettings.debugEnabled, ModSettingsManager.ConfigEnums.toggleEnums);
+	}
+
 	private static bool once = false;
 	[HarmonyPostfix]
 	[HarmonyPatch(typeof(Scene_MainMenu), nameof(Scene_MainMenu.Start))]
 	public static void InitializeMain(ref Scene_MainMenu __instance)
 	{
 		if (once) return; once = true;
-		Cursor.lockState = CursorLockMode.Confined;
 
 		Localization.RegisterTranslation();
 		ModSettings.InitModConfig();

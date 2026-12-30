@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ArchEmperorLib;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -263,7 +264,7 @@ public class EnvironmentUI
 		if (isDiorama)
 		{
 			UIUtils.CreateLabel(Localization.Items.FOG_COLOR, scrollContent, font, fontMat, UICommons.FONT_SIZE_NORMAL);
-			if (ModSettings.confVolumetrics.Value != ModSettings.DioramaOnlyEnum.off)
+			if (ModSettings.confVolumetrics.Value != ModSettingsManager.DioramaOnlyEnum.off)
 			{
 				UIUtils.CreateLabel(Localization.Items.HUE, scrollContent, font, fontMat, UICommons.FONT_SIZE_SUB);
 				fogHue = UIUtils.CreateSlider(0.01f, 360, scrollContent, OnFogColorChanged).GetComponent<Slider>();
@@ -307,7 +308,7 @@ public class EnvironmentUI
 
 		if (isDiorama)
 		{
-			if (ModSettings.confVolumetrics.Value != ModSettings.DioramaOnlyEnum.off)
+			if (ModSettings.confVolumetrics.Value != ModSettingsManager.DioramaOnlyEnum.off)
 				SetFogAlbedo(Plugin.customConfig.dioramaFogColor, false, true);
 			SetBackColor(Plugin.customConfig.dioramaBackgroundColor, false, true);
 			SetGroundColor(Plugin.customConfig.dioramaGroundColor, false, true);
@@ -438,7 +439,7 @@ public class EnvironmentUI
 
 		// Shadows and volumetrics
 		UIUtils.CreateButton(Localization.Items.TOGGLE_SHADOWS, container.transform, font, fontMat, () => light.SetShadows(light.Shadows == LightShadows.None ? LightShadows.Hard : LightShadows.None), UICommons.FONT_SIZE_NORMAL);
-		if (ModSettings.confVolumetrics.Value != ModSettings.DioramaOnlyEnum.off)
+		if (ModSettings.confVolumetrics.Value != ModSettingsManager.DioramaOnlyEnum.off)
 			UIUtils.CreateButton(Localization.Items.TOGGLE_VOLUMETRICS, container.transform, font, fontMat, () => light.SetVolumetrics(!light.Volumetrics), UICommons.FONT_SIZE_NORMAL);
 
 		if (isVanilla)
@@ -577,8 +578,8 @@ public class EnvironmentUI
 
 	public void SetFogAlbedo(Color color, bool reset = false, bool update = false) // Diorama
 	{
-		if (ModSettings.confVolumetrics.Value == ModSettings.DioramaOnlyEnum.off) return;
-		if (ModSettings.confVolumetrics.Value == ModSettings.DioramaOnlyEnum.dioramaOnly && !isDiorama) return;
+		if (ModSettings.confVolumetrics.Value == ModSettingsManager.DioramaOnlyEnum.off) return;
+		if (ModSettings.confVolumetrics.Value == ModSettingsManager.DioramaOnlyEnum.dioramaOnly && !isDiorama) return;
 
 		if (reset)
 			color = new Color(.255f, .255f, .255f, 1);
